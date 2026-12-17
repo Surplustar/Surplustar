@@ -11,7 +11,7 @@
 </div>
 
  <style>
-    /* 夜の空みたいなダークネイビーテーマ */
+    /* 夜の空みたいなダークネイビー × 星っぽいゴールドテーマ */
     body { 
         background-color: #0b1021; /* 深い夜空のネイビー */
         color: #d8e1f0; 
@@ -31,7 +31,7 @@
         position: relative; 
     }
     h1 { 
-        color: #7eb8f7; /* 夜空に映える淡い月光ブルー */
+        color: #f5d061; /* 星っぽいゴールド */
         font-size: 1.8rem; 
         margin-bottom: 5px; 
         letter-spacing: 0.5px; 
@@ -102,8 +102,8 @@
     }
     .control-btn {
         background: #16203d;
-        border: 2px solid #5c9ce6;
-        color: #7eb8f7;
+        border: 2px solid #e6c153;
+        color: #f5d061;
         font-size: 1.1rem;
         width: 44px;
         height: 44px;
@@ -116,20 +116,22 @@
         outline: none;
     }
     .control-btn:hover {
-        background: #203059;
+        background: #222c4a;
+        border-color: #ffe184;
+        color: #ffe184;
         transform: scale(1.05);
     }
     .control-btn.play-main {
         font-size: 1.4rem;
         width: 56px;
         height: 56px;
-        background: #5c9ce6;
-        border-color: #5c9ce6;
+        background: #f5d061;
+        border-color: #f5d061;
         color: #0b1021; /* ダークネイビーで締める */
     }
     .control-btn.play-main:hover {
-        background: #7eb8f7;
-        border-color: #7eb8f7;
+        background: #ffe184;
+        border-color: #ffe184;
         color: #0b1021;
     }
 
@@ -144,7 +146,7 @@
     }
     #seek-bar {
         flex-grow: 1;
-        accent-color: #7eb8f7;
+        accent-color: #f5d061;
         cursor: pointer;
         height: 6px;
     }
@@ -164,7 +166,7 @@
         padding-top: 10px;
     }
     #current-track-title {
-        color: #7eb8f7;
+        color: #f5d061;
         margin-left: 6px;
         font-size: 0.9rem;
     }
@@ -189,31 +191,31 @@
     .track-item:hover { background: #182342; }
     
     .track-item.active {
-        background: #1d2c52;
-        border-left: 4px solid #7eb8f7;
+        background: #1d2742;
+        border-left: 4px solid #f5d061;
         padding-left: 8px; 
     }
     
     .track-header { display: flex; justify-content: space-between; align-items: center; }
     .track-title { font-size: 0.95rem; font-weight: bold; color: #cfd9eb; }
-    .track-item.active .track-title { color: #7eb8f7; }
+    .track-item.active .track-title { color: #f5d061; }
 
     /* 歌詞ボタン・モーダル */
     .lyrics-btn { 
         font-size: 0.75rem; 
         font-weight: bold; 
         background: #1c294a; 
-        color: #7eb8f7; 
-        border: 1px solid #2b3e6e;
+        color: #f5d061; 
+        border: 1px solid #3c4661;
         padding: 5px 12px; 
         border-radius: 15px; 
         cursor: pointer; 
         transition: 0.3s; 
     }
     .lyrics-btn:hover { 
-        background: #5c9ce6; 
+        background: #f5d061; 
         color: #0b1021; 
-        border-color: #5c9ce6;
+        border-color: #f5d061;
     }
     .modal { 
         display: none; 
@@ -257,7 +259,6 @@
         margin-top: 20px; 
     }
 </style>
-
 </head>
 <body>
 
