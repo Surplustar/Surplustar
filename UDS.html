@@ -242,8 +242,8 @@
             
             <div class="track-item" id="track-4" onclick="playTrack(4)">
                 <div class="track-header">
-                    <div class="track-title">5.Stealth Truth</div>
-                    <button class="lyrics-btn" onclick="event.stopPropagation(); openLyrics('Stealth Truth/Music＆Lyrics:ささ', document.getElementById('lyrics_STEALTH').innerText)">歌詞を見る</button>
+                    <div class="track-title">5.ライセンス</div>
+                    <button class="lyrics-btn" onclick="event.stopPropagation(); openLyrics('Stealth Truth/Music＆Lyrics:ささ', document.getElementById('lyrics_LICENCE').innerText)">歌詞を見る</button>
                 </div>
             </div>
 
@@ -256,34 +256,17 @@
             
             <div class="track-item" id="track-6" onclick="playTrack(6)">
                 <div class="track-header">
-                    <div class="track-title">7.些末</div>
-                    <button class="lyrics-btn" onclick="event.stopPropagation(); openLyrics('些末/Music＆Lyrics:ささ', document.getElementById('lyrics_SAMATSU').innerText)">歌詞を見る</button>
+                    <div class="track-title">6.Sober Dance</div>
+                    <button class="lyrics-btn" onclick="event.stopPropagation(); openLyrics('些末/Music＆Lyrics:ささ', document.getElementById('lyrics_Sober').innerText)">歌詞を見る</button>
                 </div>
             </div>
 
             <div class="track-item" id="track-7" onclick="playTrack(7)">
                 <div class="track-header">
-                    <div class="track-title">8.Amber</div>
-                    <button class="lyrics-btn" onclick="event.stopPropagation(); openLyrics('Amber/Music＆Lyrics:ささ', document.getElementById('lyrics_AMBER').innerText)">歌詞を見る</button>
+                    <div class="track-title">7.ターミナル</div>
+                    <button class="lyrics-btn" onclick="event.stopPropagation(); openLyrics('Amber/Music＆Lyrics:ささ', document.getElementById('lyrics_Terminal').innerText)">歌詞を見る</button>
                 </div>
-            </div>
-            
-            <div class="track-item" id="track-8" onclick="playTrack(8)">
-                <div class="track-header">
-                    <div class="track-title">9.美しい音楽が美しく在って</div>
-                    <button class="lyrics-btn" onclick="event.stopPropagation(); openLyrics('美しい音楽が美しく在って/Music＆Lyrics:ささ', document.getElementById('lyrics_BEAUTIFUL').innerText)">歌詞を見る</button>
-                </div>
-            </div>
-
-            <div class="track-item" id="track-9" onclick="playTrack(9)">
-                <div class="track-header">
-                    <div class="track-title">　　　　　　　　　　</div>
-                    <button class="lyrics-btn" onclick="event.stopPropagation(); openLyrics('ミオグロビン/Music＆Lyrics:ささ', document.getElementById('lyrics_MIO').innerText)">歌詞を見る</button>
-                </div>
-            </div>
-
-            
-            
+            </div>            
         </div>
     </div>
 
@@ -299,16 +282,13 @@
 
     <script>
         const tracks = [
-            { title: "1.張りぼてのアルメリア", src: "張りぼてのアルメリア_MIX0430.mp3" },
-            { title: "2.真象生命", src: "真象生命_Ver1227.mp3" },
-            { title: "3.Sober Dance", src: "Sober Dance.mp3" },
-            { title: "4.朝", src: "朝.mp3" },
-            { title: "5.Stealth Truth", src: "Stealth Truth.mp3" },
-            { title: "6.LOOP", src: "LOOP.mp3" },
-            { title: "7.些末", src: "些末.mp3" },
-            { title: "8.Amber", src: "Amber_DEMO0726.mp3" },
-            { title: "9.美しい音楽が美しく在って", src: "美しい音楽が美しく在って.mp3" },
-            { title: "　　　　　　　　　　", src: "ミオグロビン.mp3" }
+            { title: "1.朝", src: "張りぼてのアルメリア_MIX0430.mp3" },
+            { title: "2.わからないね", src: "真象生命_Ver1227.mp3" },
+            { title: "3.観覧車", src: "Sober Dance.mp3" },
+            { title: "4.些末", src: "朝.mp3" },
+            { title: "5.ライセンス", src: "Stealth Truth.mp3" },
+            { title: "6.Sober Dance", src: "LOOP.mp3" },
+            { title: "7.ターミナル", src: "些末.mp3" },
         ];
 
         let currentIndex = -1; 
@@ -480,37 +460,7 @@ audio.addEventListener('ended', () => {
     </script>
 
         <!-- 歌詞のデータ置き場（表示はされない） -->
-    <div id="lyrics_SINSYO" style="display: none;">
-壊れ朽ち果てる生命に　
-人々は手を合わせるが　なぜだろう
-生まれ生き走る僕らには　
-だれも見向きはしないまま
 
-「そんなの当然」と笑われて
-「まだまだ」と急かされても
-納得しないで　ちゃんと言って
-「奇跡の生活を生きてる！」と
-
-そのままの生命の象　
-大切に生きられますように
-僕らが幸せになるために
-世界が廻りますように
-        
-何度だってきっと　
-笑われてしまう生命でも　そのままで　
-世界に　僕らの生命を
-ぶつけ　照らし出していく
-        
-生命が軽んじられてしまう理由を　
-突っぱねて　蹴っ飛ばして　進め
-今　僕ら　ここにいることに
-ただ　 ただ　ありがとう
-        
-そのままの生命の象　
-大切に生きられますように
-僕らが幸せになるために
-世界が廻りますように
-    </div>
     
     <div id="lyrics_SOBER" style="display: none;">
 飲み込んで隠した涙が
@@ -547,85 +497,6 @@ audio.addEventListener('ended', () => {
 
 手を振ってる　未来が
 待っている　この先も　ずっと
-    </div>
-
-        <div id="lyrics_ARMERIA" style="display: none;">
-いつか聞いた話
-街の外には知らない暮らしがあって
-上下も左右も広がりを見せて
-それなのに どうしても 疎外感が消えない
-観測できないこと 見つけて
-
-自由を謳った 正義の廉売
-応じたふりして 溶け込めないとか
-普通の殻纏った ドレスをすまし顔で
-綻びさえ感じる この身体を降りたいと
-
-漠然と消えない 破壊に似た感情
-そうだろ 知っている
-此処には私の居場所はないって
-歯痒さがいつしか 激しい痛みに姿を変えて
-LD50に満たない
-微かな倖がふと散じる
-
-朽ちる前に消してまっさらに
-悪意に満ちた欲がナイフになる前に
-繕うことが甚く根付いていく
-｢分かるよ｣だとかいいから 忘れて
-
-陳腐な言葉で 怨みを連ねた
-本当は知ってる 私が違うこと
-普通が揺らいでいく ドレスもただの布だ
-自分を縛り付ける 傲慢さをなくせたら
-
-諦めもついていく 破壊とかもいらない
-一人でもそうだよな
-脳内にも私の居場所はないのか
-無気力も衝動も 正しい姿に遠く及ばず
-世の流れに乗れない
-いっそこのまま眠らせて
-
-欲望とかきっと意味は無い
-社会を回すただの道具に過ぎない
-人もそうだもっと心根を
-悪意も妬みも幸福も
-
-朽ちる時に燃やせこの全て
-悪意に満ちた欲で薪をくべるから
-繕うこともやめて過ごせたら
-世界に色がなくても 私が
-    </div>
-
-    <div id="lyrics_STEALTH" style="display: none;">
-やさしい倫理じゃ片付かない世界で
-優しさは弱さ綺麗事とされて笑われた
-生きるため　致し方なく　残酷さ選び取って
-僕らまた　息を吸う　息を吸うか？
-
-生まれ生きること自体がアンダーグラウンド
-あぁ　ぶつかりあう　それぞれの　本音たち
-
-綺麗じゃない僕らだから　綺麗じゃないことで笑って
-綺麗じゃなさがぶつかり合ったとて
-お互い様で仲直って生きる
-
-どろどろり渦巻く命の中心で　
-醜い感情が　はびこって　きりがない
-排他的な僕ら　排他的なまま
-命に　縋り付く　縋り付くか？
-
-認めたくないような　醜い感情だって
-僕らを形作る　大切な感情なんだ
-隠した気持ち　怒り変わり
-自分や人を　傷つけるより
-そのままの気持ちをちゃんと
-感じて生きていく
-
-生まれ生きること自体がアンダーグラウンド
-あぁ　抗えない　とめどない　感情に
-綺麗じゃない僕らだけど　綺麗じゃない世界紡いで
-綺麗じゃなさがぶつかり合った先
-綺麗なものが生まれたりする
     </div>
 
     <div id="lyrics_ASA" style="display: none;">
@@ -725,62 +596,6 @@ LD50に満たない
 消えないで
     </div>
     
-<div id="lyrics_LOOP" style="display: none;">
-手癖のメロディ　繰り返し歌った
-陳腐な言葉　繰り返し綴った
-
-ありふれた思考　繰り返し巡って
-昨日と同じ　今日を生きてしまうの
-
-夢から覚めて　怖いほど現実だ
-所詮まぬかれない　生命が立ちはだかる
-
-手癖のメロディ　繰り返し歌った
-陳腐な言葉　繰り返し綴った
-
-ありふれた思考　繰り返し巡って
-昨日と同じ　今日を生きるのさ
-</div>
-
-<div id="lyrics_BEAUTIFUL" style="display: none;">
-美しい音楽が美しく在って
-夏の夜風　瓶ビール開けるような
-ありふれた情景
-
-美しい音楽が美しく在って
-思い出話は泣きも笑いも
-煙の中消えた
-
-美しい音楽が美しく在って
-特別なものなんて何もない
-風なびき　海ゆらぎ　佇むだけ
-帰り道　月明かりが照らす
-
-美しい音楽が美しく在って
-こうやって過ぎゆく夏の日々を
-僕らはいちばん愛している
-おやすみなさい　またあした
-
-</div>
-
-
-<div id="lyrics_MIO" style="display: none;">
-マグロはどうして赤いんだろう 
-マグロはどうして美味しいんだろう
-そんなこと別に　どうでもいいさ
-美味しいんだから　それでいいのさ
-
-マグロが赤いのは　ミオグロビンのせい
-ずっと泳ぐための　色素タンパク質なんだって
-そういわれても　よくわからないままの僕らだ
-
-マグロはどうして赤いんだろう
-マグロはどうして美味しいんだろう
-そんなこと別に　どうでもいいさ
-美味しいんだから　それでいいのさ
-
-</div>
-
     <p>Thank you for listening.<br>2026.8.1<br>©Studi-tory Records</p>
 </body>
 </html>
