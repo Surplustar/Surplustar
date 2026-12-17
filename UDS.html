@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+<div class="site-header">
+   <!-- ★ここに共有ボタンを直撃デプロイ！ -->
+    <a href="index.html">トップに戻る</a><br>
+
+</div>
+
+    <style>
+        /* 既存のスタイル */
+        body { background-color: #f0f8ff; color: #333; font-family: 'Helvetica Neue', Arial, sans-serif; text-align: center; padding: 40px 20px; margin: 0; }
+        .container { max-width: 500px; margin: 0 auto; background: #ffffff; padding: 30px 20px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.04); position: relative; }
+        h1 { color: #4ba3e3; font-size: 1.8rem; margin-bottom: 5px; letter-spacing: 0.5px; }
+        h2 { font-size: 1.1rem; color: #666; margin: 5px 0; font-weight: normal; }
+        
+        /* ジャケットを回転させるための親コンテナ */
+        .jacket-container {
+            width: 280px;  
+            height: 280px; 
+            margin: 20px auto;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .jacket-flipper {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.6s; 
+            transform-style: preserve-3d;
+        }
+
+        .jacket-container.flipped .jacket-flipper {
+            transform: rotateY(180deg);
+        }
+
+        .front, .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden; 
+        }
+
+        .back {
+            transform: rotateY(180deg); 
+        }
+
+        .jacket-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; 
+            object-position: center; 
+            border-radius: 12px;
+            box-shadow: 0 12px 28px rgba(75, 163, 227, 0.15);
+        }
+
+        /* グローバルプレイヤー */
+        .player-controls {
+            margin: 25px auto 15px auto;
+            padding: 18px;
+            background: #f4f9fc;
+            border-radius: 14px;
+            border: 1px solid #e2eff7;
+            max-width: 420px;
+        }
+        .control-btns {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 5px;
+        }
+        .control-btn {
+            background: #ffffff;
+            border: 2px solid #4ba3e3;
+            color: #4ba3e3;
+            font-size: 1.1rem;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            outline: none;
+        }
+        .control-btn:hover {
+            background: #e6f3fd;
+            transform: scale(1.05);
+        }
+        .control-btn.play-main {
+            font-size: 1.4rem;
+            width: 56px;
+            height: 56px;
+            background: #4ba3e3;
+            color: #ffffff;
+        }
+        .control-btn.play-main:hover {
+            background: #3a92d2;
+            color: #ffffff;
+        }
+
+        /* ーーー 新設：スカイブルーのシークバーエリア ーーー */
+        .progress-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 12px auto 15px auto;
+            max-width: 95%;
+        }
+        #seek-bar {
+            flex-grow: 1;
+            accent-color: #4ba3e3; /* スカイブルーのツマミ */
+            cursor: pointer;
+            height: 6px;
+        }
+        .time-display {
+            font-size: 0.75rem;
+            color: #777;
+            font-family: 'Courier New', Courier, monospace; /* 等幅フォントで数字のブレを防ぐ */
+            min-width: 32px;
+        }
+
+        .now-playing {
+            font-size: 0.85rem;
+            color: #777;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            border-top: 1px dashed #e2eff7;
+            padding-top: 10px;
+        }
+        #current-track-title {
+            color: #4ba3e3;
+            margin-left: 6px;
+            font-size: 0.9rem;
+        }
+
+        /* トラックリストスタイル */
+        .track-list { text-align: left; margin: 25px 0; background: #fdfdfd; border-radius: 12px; border: 1px solid #eef4f8; padding: 8px; }
+        .track-item { 
+            padding: 14px 12px; 
+            border-bottom: 1px solid #f0f6fa; 
+            cursor: pointer; 
+            transition: 0.2s;
+            border-radius: 8px;
+        }
+        .track-item:last-child { border-bottom: none; }
+        .track-item:hover { background: #f0f8ff; }
+        
+        .track-item.active {
+            background: #e6f3fd;
+            border-left: 4px solid #4ba3e3;
+            padding-left: 8px; 
+        }
+        
+        .track-header { display: flex; justify-content: space-between; align-items: center; }
+        .track-title { font-size: 0.95rem; font-weight: bold; color: #444; }
+        .track-item.active .track-title { color: #3a92d2; }
+
+        /* 歌詞ボタン・モーダル */
+        .lyrics-btn { font-size: 0.75rem; font-weight: bold; background: #eef4f8; color: #4ba3e3; border: none; padding: 5px 12px; border-radius: 15px; cursor: pointer; transition: 0.3s; }
+        .lyrics-btn:hover { background: #4ba3e3; color: white; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+        .modal-content { background: white; width: 90%; max-width: 400px; padding: 20px; border-radius: 166px; border-radius: 16px; position: relative; max-height: 80vh; overflow-y: auto; text-align: left; }
+        .close-btn { position: sticky; top: 0; float: right; cursor: pointer; font-size: 1.2rem; color: #aaa; }
+        .modal-lyrics { white-space: pre-wrap; line-height: 1.8; color: #555; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+
+    <div class="container">
+        <h1>Undefined Daily Scuff<br>ささ</h1>
+        <button id="share-btn" class="share-btn">🔗 このページを友だちと共有</button>
+        <h4>↓タップでジャケットを裏返す↓</h4>
+        
+        <div class="jacket-container" onclick="this.classList.toggle('flipped')">
+            <div class="jacket-flipper">
+                <div class="front">
+                    <img src="Undefined Daily Scuff.jpg" alt="Front" class="jacket-img">
+                </div>
+                <div class="back">
+                    <img src="バックインレイ_20261129.jpg" alt="Back" class="jacket-img">
+                </div>
+            </div>
+        </div>
+
+        <div class="player-controls">
+            <div class="control-btns">
+                <button id="prev-btn" class="control-btn" onclick="prevTrack()">⏮</button>
+                <button id="play-btn" class="control-btn play-main" onclick="togglePlay()">▶</button>
+                <button id="next-btn" class="control-btn" onclick="nextTrack()">⏭</button>
+            </div>
+
+            <div class="progress-container">
+                <span id="current-time" class="time-display">0:00</span>
+                <input type="range" id="seek-bar" value="0" min="0" max="100" step="0.1" oninput="seekAudio()">
+                <span id="duration" class="time-display">0:00</span>
+            </div>
+
+            <div class="now-playing">
+                NOW PLAYING:<span id="current-track-title">選択されていません</span>
+            </div>
+        </div>
+
+        <audio id="main-audio"></audio>
+
+        <div class="track-list">
+            <div class="track-item" id="track-0" onclick="playTrack(0)">
+                <div class="track-header">
+                    <div class="track-title">1.朝</div>
+                    <button class="lyrics-btn" onclick="event.stopPropagation(); openLyrics('朝/Music＆Lyrics:ささ', document.getElementById('lyrics_ASA').innerText)">歌詞を見る</button>
+                </div>
+            </div>
+            
+            <div class="track-item" id="track-1" onclick="playTrack(1)">
+                <div class="track-header">
+                    <div class="track-title">2.わからないね</div>
+                    <button class="lyrics-btn" onclick="event.stopPropagation(); openLyrics('わからないね/Music＆Lyrics:ささ', document.getElementById('lyrics_WAKARAN').innerText)">歌詞を見る</button>
+                </div>
+            </div>
+
+            <div class="track-item" id="track-2" onclick="playTrack(2)">
+                <div class="track-header">
+                    <div class="track-title">3.観覧車</div>
+                    <button class="lyrics-btn" onclick="event.stopPropagation(); openLyrics('観覧車/Music＆Lyrics:ささ', document.getElementById('lyrics_KANRAN').innerText)">歌詞を見る</button>
+                </div>
+            </div>
+            
+            <div class="track-item" id="track-3" onclick="playTrack(3)">
+                <div class="track-header">
+                    <div class="track-title">4.些末</div>
+                    <button class="lyrics-btn" onclick="event.stopPropagation(); openLyrics('朝/Music＆Lyrics:ささ', document.getElementById('lyrics_ASA').innerText)">歌詞を見る</button>
+                </div>
+            </div>
+            
+            <div class="track-item" id="track-4" onclick="playTrack(4)">
+                <div class="track-header">
+                    <div class="track-title">5.Stealth Truth</div>
+                    <button class="lyrics-btn" onclick="event.stopPropagation(); openLyrics('Stealth Truth/Music＆Lyrics:ささ', document.getElementById('lyrics_STEALTH').innerText)">歌詞を見る</button>
+                </div>
+            </div>
+
+            <div class="track-item" id="track-5" onclick="playTrack(5)">
+                <div class="track-header">
+                    <div class="track-title">6.LOOP</div>
+                    <button class="lyrics-btn" onclick="event.stopPropagation(); openLyrics('LOOP/Music＆Lyrics:ささ', document.getElementById('lyrics_LOOP').innerText)">歌詞を見る</button>
+                </div>
+            </div>
+            
+            <div class="track-item" id="track-6" onclick="playTrack(6)">
+                <div class="track-header">
+                    <div class="track-title">7.些末</div>
+                    <button class="lyrics-btn" onclick="event.stopPropagation(); openLyrics('些末/Music＆Lyrics:ささ', document.getElementById('lyrics_SAMATSU').innerText)">歌詞を見る</button>
+                </div>
+            </div>
+
+            <div class="track-item" id="track-7" onclick="playTrack(7)">
+                <div class="track-header">
+                    <div class="track-title">8.Amber</div>
+                    <button class="lyrics-btn" onclick="event.stopPropagation(); openLyrics('Amber/Music＆Lyrics:ささ', document.getElementById('lyrics_AMBER').innerText)">歌詞を見る</button>
+                </div>
+            </div>
+            
+            <div class="track-item" id="track-8" onclick="playTrack(8)">
+                <div class="track-header">
+                    <div class="track-title">9.美しい音楽が美しく在って</div>
+                    <button class="lyrics-btn" onclick="event.stopPropagation(); openLyrics('美しい音楽が美しく在って/Music＆Lyrics:ささ', document.getElementById('lyrics_BEAUTIFUL').innerText)">歌詞を見る</button>
+                </div>
+            </div>
+
+            <div class="track-item" id="track-9" onclick="playTrack(9)">
+                <div class="track-header">
+                    <div class="track-title">　　　　　　　　　　</div>
+                    <button class="lyrics-btn" onclick="event.stopPropagation(); openLyrics('ミオグロビン/Music＆Lyrics:ささ', document.getElementById('lyrics_MIO').innerText)">歌詞を見る</button>
+                </div>
+            </div>
+
+            
+            
+        </div>
+    </div>
+
+    <div id="lyricsModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeLyrics()">&times;</span>
+            <h2 id="modalTitle"></h2>
+            <div id="modalLyrics" class="modal-lyrics"></div>
+        </div>
+    </div>
+
+   
+
+    <script>
+        const tracks = [
+            { title: "1.張りぼてのアルメリア", src: "張りぼてのアルメリア_MIX0430.mp3" },
+            { title: "2.真象生命", src: "真象生命_Ver1227.mp3" },
+            { title: "3.Sober Dance", src: "Sober Dance.mp3" },
+            { title: "4.朝", src: "朝.mp3" },
+            { title: "5.Stealth Truth", src: "Stealth Truth.mp3" },
+            { title: "6.LOOP", src: "LOOP.mp3" },
+            { title: "7.些末", src: "些末.mp3" },
+            { title: "8.Amber", src: "Amber_DEMO0726.mp3" },
+            { title: "9.美しい音楽が美しく在って", src: "美しい音楽が美しく在って.mp3" },
+            { title: "　　　　　　　　　　", src: "ミオグロビン.mp3" }
+        ];
+
+        let currentIndex = -1; 
+        const audio = document.getElementById('main-audio');
+        const playBtn = document.getElementById('play-btn');
+        const currentTitleDisplay = document.getElementById('current-track-title');
+        
+        // 追記：シークバー用の要素取得
+        const seekBar = document.getElementById('seek-bar');
+        const currentTimeDisplay = document.getElementById('current-time');
+        const durationDisplay = document.getElementById('duration');
+
+        function playTrack(index) {
+            if (index < 0 || index >= tracks.length) return;
+
+            const currentActive = document.querySelector('.track-item.active');
+            if (currentActive) currentActive.classList.remove('active');
+
+            currentIndex = index;
+            document.getElementById(`track-${currentIndex}`).classList.add('active');
+
+            audio.src = tracks[currentIndex].src;
+            currentTitleDisplay.innerText = tracks[currentIndex].title;
+            
+            // シークバーを一旦初期化
+            seekBar.value = 0;
+            currentTimeDisplay.innerText = "0:00";
+            
+            audio.play()
+                .then(() => {
+                    playBtn.innerText = '⏸';
+                })
+                .catch(err => console.log("再生エラー:", err));
+        }
+
+        function togglePlay() {
+            if (currentIndex === -1) {
+                playTrack(0);
+                return;
+            }
+            if (audio.paused) {
+                audio.play();
+                playBtn.innerText = '⏸';
+            } else {
+                audio.pause();
+                playBtn.innerText = '▶';
+            }
+        }
+
+        function nextTrack() {
+            if (currentIndex === -1) { playTrack(0); return; }
+            if (currentIndex < tracks.length - 1) {
+                playTrack(currentIndex + 1);
+            } else {
+                playTrack(0);
+            }
+        }
+
+        function prevTrack() {
+            if (currentIndex === -1) return;
+            if (audio.currentTime > 2) {
+                audio.currentTime = 0;
+            } else {
+                if (currentIndex > 0) {
+                    playTrack(currentIndex - 1);
+                } else {
+                    playTrack(tracks.length - 1);
+                }
+            }
+        }
+
+        // ーーー 追記：シークバー連動コアロジック ーーー
+        
+        // ① 音源のメタデータ（曲の長さ）が読み込まれたら総時間をセット
+        audio.addEventListener('loadedmetadata', () => {
+            seekBar.max = audio.duration;
+            durationDisplay.innerText = formatTime(audio.duration);
+        });
+
+        // ② 再生位置が更新されるたびにバーと現在時間を動かす
+        audio.addEventListener('timeupdate', () => {
+            seekBar.value = audio.currentTime;
+            currentTimeDisplay.innerText = formatTime(audio.currentTime);
+        });
+
+        // ③ ユーザーがシークバーを動かした時に再生位置を同期
+        function seekAudio() {
+            audio.currentTime = seekBar.value;
+        }
+
+        // ④ 秒数を「分:秒」に変換するフォーマット関数
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return "0:00";
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        // 曲が最後まで終わった時の連続再生処理
+audio.addEventListener('ended', () => {
+            if (currentIndex < tracks.length - 1) {
+                // まだ次の曲があるなら連続再生を起動
+                playTrack(currentIndex + 1);
+            } else {
+                // 最後の曲が終わったら、一番最初の曲（インデックス0）の頭に戻って停止
+                
+                // ① 現在（6曲目）のアクティブハイライトを消す
+                const currentActive = document.querySelector('.track-item.active');
+                if (currentActive) currentActive.classList.remove('active');
+
+                // ② インデックスを0（1曲目）に戻し、ハイライトを付与
+                currentIndex = 0;
+                document.getElementById(`track-${currentIndex}`).classList.add('active');
+
+                // ③ オーディオのソースとタイトル表示を1曲目に差し替え（再生はしない）
+                audio.src = tracks[currentIndex].src;
+                currentTitleDisplay.innerText = tracks[currentIndex].title;
+
+                // ④ プレイヤーのUIを初期状態（停止・ゼロ秒）に戻す
+                playBtn.innerText = '▶';
+                seekBar.value = 0;
+                currentTimeDisplay.innerText = "0:00";
+            }
+        });
+
+        /* 歌詞モーダルロジック */
+        function openLyrics(title, text) {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalLyrics').innerText = text; 
+            document.getElementById('lyricsModal').style.display = 'flex';
+        }    
+        function closeLyrics() {
+            document.getElementById('lyricsModal').style.display = 'none';
+        }
+        const modal = document.getElementById('lyricsModal');
+        window.onclick = function(event) {
+            if (event.target == modal) { closeLyrics(); }
+        }
+
+// ★追加：ネイティブ共有（Web Share API）の実装
+        const shareBtn = document.getElementById('share-btn');
+
+        shareBtn.addEventListener('click', async () => {
+            const shareData = {
+                title: 'Surplustar DEMO ALBUM "nine ball" 特設サイト',
+                url: window.location.href // 現在のサイトのURLを自動取得
+            };
+
+            try {
+                // ブラウザがネイティブ共有に対応している場合（スマホなど）
+                if (navigator.share) {
+                    await navigator.share(shareData);
+                } else {
+                    // PCブラウザなど未対応の場合は、URLをクリップボードに自動コピー（フォールバック）
+                    await navigator.clipboard.writeText(window.location.href);
+                    alert('リンクをコピーしました！🔗');
+                }
+            } catch (err) {
+                // ユーザーが共有をキャンセルした場所以外のエラーハンドリング
+                if (err.name !== 'AbortError') {
+                    console.error('共有エラー:', err);
+                }
+            }
+        });
+
+
+
+        
+    </script>
+
+        <!-- 歌詞のデータ置き場（表示はされない） -->
+    <div id="lyrics_SINSYO" style="display: none;">
+壊れ朽ち果てる生命に　
+人々は手を合わせるが　なぜだろう
+生まれ生き走る僕らには　
+だれも見向きはしないまま
+
+「そんなの当然」と笑われて
+「まだまだ」と急かされても
+納得しないで　ちゃんと言って
+「奇跡の生活を生きてる！」と
+
+そのままの生命の象　
+大切に生きられますように
+僕らが幸せになるために
+世界が廻りますように
+        
+何度だってきっと　
+笑われてしまう生命でも　そのままで　
+世界に　僕らの生命を
+ぶつけ　照らし出していく
+        
+生命が軽んじられてしまう理由を　
+突っぱねて　蹴っ飛ばして　進め
+今　僕ら　ここにいることに
+ただ　 ただ　ありがとう
+        
+そのままの生命の象　
+大切に生きられますように
+僕らが幸せになるために
+世界が廻りますように
+    </div>
+    
+    <div id="lyrics_SOBER" style="display: none;">
+飲み込んで隠した涙が
+喉につっかえて取れない
+先見えぬ苦悩は　他人にとっちゃ
+酒のつまみにすりゃならないが
+
+誰かの言葉に　手なづけられるより
+自分の言葉　信じて
+
+踊って　待ってる　ひとりの夜
+祈って　待ってる　意味はないけど
+誰もいない？　そうでもないみたいようだ
+先はない？　そうとも限らないようだ
+
+煙草ふかして　お茶を濁した
+今を誤魔化した
+これでいいだろって空笑って　もう
+何年が経ってしまったろう？
+
+歩けない時に歩いても
+虚しいだけだって　知っている
+空白だって無意味じゃないって
+それも知っている
+
+希望絶望に　突き動かされても
+心ひとつ　大事に持って生きていく
+この歌を　ポケットに突っ込んで
+
+踊って　待ってる　ひとりの夜
+祈って　待ってる　意味はないけど
+誰もいない？　そうでもないみたいようだ
+先はない？　そうとも限らないようだ
+
+手を振ってる　未来が
+待っている　この先も　ずっと
+    </div>
+
+        <div id="lyrics_ARMERIA" style="display: none;">
+いつか聞いた話
+街の外には知らない暮らしがあって
+上下も左右も広がりを見せて
+それなのに どうしても 疎外感が消えない
+観測できないこと 見つけて
+
+自由を謳った 正義の廉売
+応じたふりして 溶け込めないとか
+普通の殻纏った ドレスをすまし顔で
+綻びさえ感じる この身体を降りたいと
+
+漠然と消えない 破壊に似た感情
+そうだろ 知っている
+此処には私の居場所はないって
+歯痒さがいつしか 激しい痛みに姿を変えて
+LD50に満たない
+微かな倖がふと散じる
+
+朽ちる前に消してまっさらに
+悪意に満ちた欲がナイフになる前に
+繕うことが甚く根付いていく
+｢分かるよ｣だとかいいから 忘れて
+
+陳腐な言葉で 怨みを連ねた
+本当は知ってる 私が違うこと
+普通が揺らいでいく ドレスもただの布だ
+自分を縛り付ける 傲慢さをなくせたら
+
+諦めもついていく 破壊とかもいらない
+一人でもそうだよな
+脳内にも私の居場所はないのか
+無気力も衝動も 正しい姿に遠く及ばず
+世の流れに乗れない
+いっそこのまま眠らせて
+
+欲望とかきっと意味は無い
+社会を回すただの道具に過ぎない
+人もそうだもっと心根を
+悪意も妬みも幸福も
+
+朽ちる時に燃やせこの全て
+悪意に満ちた欲で薪をくべるから
+繕うこともやめて過ごせたら
+世界に色がなくても 私が
+    </div>
+
+    <div id="lyrics_STEALTH" style="display: none;">
+やさしい倫理じゃ片付かない世界で
+優しさは弱さ綺麗事とされて笑われた
+生きるため　致し方なく　残酷さ選び取って
+僕らまた　息を吸う　息を吸うか？
+
+生まれ生きること自体がアンダーグラウンド
+あぁ　ぶつかりあう　それぞれの　本音たち
+
+綺麗じゃない僕らだから　綺麗じゃないことで笑って
+綺麗じゃなさがぶつかり合ったとて
+お互い様で仲直って生きる
+
+どろどろり渦巻く命の中心で　
+醜い感情が　はびこって　きりがない
+排他的な僕ら　排他的なまま
+命に　縋り付く　縋り付くか？
+
+認めたくないような　醜い感情だって
+僕らを形作る　大切な感情なんだ
+隠した気持ち　怒り変わり
+自分や人を　傷つけるより
+そのままの気持ちをちゃんと
+感じて生きていく
+
+生まれ生きること自体がアンダーグラウンド
+あぁ　抗えない　とめどない　感情に
+綺麗じゃない僕らだけど　綺麗じゃない世界紡いで
+綺麗じゃなさがぶつかり合った先
+綺麗なものが生まれたりする
+    </div>
+
+    <div id="lyrics_ASA" style="display: none;">
+いつだって朝は憂鬱で
+考えたいことを考える隙間もなく
+またこの世界に　駆り出されていく
+「いってきます」の返事は返ってこずとも
+
+変わらない毎日を　どうやって紡ごうか
+狭苦しい世界で　ふさぎこんでしまうけど
+悲観も楽観も　僕らの
+今日にとっては大げさだから
+
+今　ただ　一秒　息繋ぐだけ
+今　ただ　一秒　身ひとつ生きていくだけ
+
+色んな責任背負って　ここまで歩いてきた
+でもまた　今日という一日を　過ごし切る責任　
+重すぎる責任に　つぶれてしまいそうになるけれども
+手も品も変えず　ただ
+僕らのまま　まっすぐ在るだけ
+
+今生きて在る　僕らにありがとう
+今生きて在る　僕らは尊いさ
+
+悲しくも楽しくもないけど
+水面下で　マイナス思考
+今日に傷つけられる不安で
+脳みそは縛られてく
+
+今日に笑われてしまうこと
+やっぱり怖いことだけれど
+目が覚めること　電車に乗ること　
+目の前のことだけやるさ
+
+今ただ一秒　息を繋ぐだけ
+今ただ一秒　生きていく勇気を
+
+世界は　僕らの背中を　いつも　押すわけじゃないけど
+それでも　ちょっとだけ笑える日がある
+それだけだけど　生きていく
+    </div>
+
+    <div id="lyrics_SAMATSU" style="display: none;">
+1を足したら苦しい　
+1を引いたら寂しい
+イコールで繋げば苦しい　
+違うって決めたら寂しい
+
+数多く言葉を並べても
+ずれたまんまの僕らだけど
+それぞれの足取りを
+僕らなりに描くだけ
+
+どんな生活だって　同じように些末だ
+辿り着いた場所が　本当になっていくだけ
+
+こぼしたお茶も　君の笑顔も
+同じように些末だから
+美しい些末を集めて
+眺めて生きていくだけ
+
+誰にも笑われたくはないさ
+誰にも軽蔑されたくはないさ
+思い通りに動きはしない心臓を
+性懲りも無く引っ提げたまま歩く
+
+どんな生活だって　同じように些末だ
+辿り着いた場所が　本当になっていくだけ
+
+洗濯物も　尽きない夢も
+同じように些末だから
+お互いの些末を認めて
+笑って生きていくだけ
+    </div>
+
+    <div id="lyrics_AMBER" style="display: none;">
+繰り返す夢と　
+変わらない世界
+雲を掴むような幸せ
+
+つながりは儚く
+さみしさは尽きぬが
+それでも笑顔は美しい
+
+痛みは消えないまま
+日々はそっけなくすぎる
+それでも優しさは綺麗だ
+
+溶けていく氷
+過ぎていく時間の中で
+やわらかな光
+見ていたいだけ
+
+忘れたくない
+かすかな思い出たち
+消えないで
+    </div>
+    
+<div id="lyrics_LOOP" style="display: none;">
+手癖のメロディ　繰り返し歌った
+陳腐な言葉　繰り返し綴った
+
+ありふれた思考　繰り返し巡って
+昨日と同じ　今日を生きてしまうの
+
+夢から覚めて　怖いほど現実だ
+所詮まぬかれない　生命が立ちはだかる
+
+手癖のメロディ　繰り返し歌った
+陳腐な言葉　繰り返し綴った
+
+ありふれた思考　繰り返し巡って
+昨日と同じ　今日を生きるのさ
+</div>
+
+<div id="lyrics_BEAUTIFUL" style="display: none;">
+美しい音楽が美しく在って
+夏の夜風　瓶ビール開けるような
+ありふれた情景
+
+美しい音楽が美しく在って
+思い出話は泣きも笑いも
+煙の中消えた
+
+美しい音楽が美しく在って
+特別なものなんて何もない
+風なびき　海ゆらぎ　佇むだけ
+帰り道　月明かりが照らす
+
+美しい音楽が美しく在って
+こうやって過ぎゆく夏の日々を
+僕らはいちばん愛している
+おやすみなさい　またあした
+
+</div>
+
+
+<div id="lyrics_MIO" style="display: none;">
+マグロはどうして赤いんだろう 
+マグロはどうして美味しいんだろう
+そんなこと別に　どうでもいいさ
+美味しいんだから　それでいいのさ
+
+マグロが赤いのは　ミオグロビンのせい
+ずっと泳ぐための　色素タンパク質なんだって
+そういわれても　よくわからないままの僕らだ
+
+マグロはどうして赤いんだろう
+マグロはどうして美味しいんだろう
+そんなこと別に　どうでもいいさ
+美味しいんだから　それでいいのさ
+
+</div>
+
+    <p>Thank you for listening.<br>2026.8.1<br>©Studi-tory Records</p>
+</body>
+</html>
